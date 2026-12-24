@@ -1,145 +1,1008 @@
-<div id="assessment-intake">
-  <h2>評量設定</h2>
-  <p data-progress aria-live="polite"></p>
-  <form novalidate>
-    <section data-step="0">
-      <h3>選擇題型</h3>
-      <div data-types></div>
-      <label class="form-label">其他題型名稱<input class="form-control" name="customType"></label>
-      <label class="form-check"><input class="form-check-input" type="checkbox" name="autoTypes"><span class="form-check-label">由 AI 配置題型（已勾選項目視為必含）</span></label>
-    </section>
-    <section data-step="1" hidden>
-      <h3>各題型的題數</h3>
-      <label class="form-label">配置方式<select class="form-select" name="countMode"><option value="manual">逐類填選題數</option><option value="auto">AI 自動分配題數</option></select></label>
-      <div data-counts></div><p data-total aria-live="polite"></p>
-    </section>
-    <section data-step="2" hidden>
-      <h3>配分與命題方向</h3>
-      <div class="viz-controls">
-        <label class="form-label">總分<input class="form-control" name="totalScore" type="number" min="1" step="1" value="100"></label>
-        <label class="form-label">作答時間（分鐘）<input class="form-control" name="minutes" type="number" min="1" step="1" value="40"></label>
-        <label class="form-label">每小題最低分<input class="form-control" name="minScore" type="number" min="1" step="1" value="1"></label>
-        <label class="form-label">每小題最高分<input class="form-control" name="maxScore" type="number" min="1" step="1" value="4"></label>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>108 課綱素養導向評量｜五步驟設定表單</title>
+  <style>
+    :root {
+      --bg: var(--background, #f8fafc);
+      --surface: var(--card, #ffffff);
+      --surface-2: var(--secondary, #f1f5f9);
+      --ink: var(--foreground, #0f172a);
+      --muted: var(--muted-foreground, #475569);
+      --line: var(--border, #cbd5e1);
+      --brand: var(--primary, #2563eb);
+      --brand-ink: var(--primary-foreground, #ffffff);
+      --ok: var(--success, #15803d);
+      --warn: var(--warning, #b45309);
+      --err: var(--error, #b91c1c);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--background, #0f172a);
+        --surface: var(--card, #1e293b);
+        --surface-2: var(--secondary, #334155);
+        --ink: var(--foreground, #f8fafc);
+        --muted: var(--muted-foreground, #cbd5e1);
+        --line: var(--border, #475569);
+        --brand: var(--primary, #3b82f6);
+        --brand-ink: var(--primary-foreground, #ffffff);
+        --ok: var(--success, #4ade80);
+        --warn: var(--warning, #fbbf24);
+        --err: var(--error, #f87171);
+      }
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    #assessment-intake {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 28px;
+      display: grid;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; color: var(--brand); }
+    h1 { margin: 2px 0 4px; font-size: 19px; line-height: 1.3; }
+    h2 { margin: 0 0 2px; font-size: 16px; line-height: 1.35; }
+    h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; }
+    .sub { margin: 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .steps-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .step-pill {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-pill.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+    .step-pill.done { background: var(--surface-2); color: var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .stack { display: grid; gap: 10px; }
+    .divider { border-top: 1px solid var(--line); padding-top: 12px; }
+    label.field { display: grid; gap: 4px; font-size: 12px; font-weight: 600; }
+    label.field.span-all { grid-column: 1 / -1; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .check-card:hover { border-color: var(--brand); }
+    .check-card input { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--brand); flex: 0 0 auto; }
+    .check-title { display: block; font-size: 14px; font-weight: 600; }
+    .check-desc { display: block; font-size: 12px; color: var(--muted); word-break: break-word; }
+    .count-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .stepper { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .stepper button {
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stepper input { width: 64px; text-align: center; padding: 6px 4px; }
+    .info-bar {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip-check input { accent-color: var(--brand); }
+    .summary-list {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .summary-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 8px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key { font-weight: 700; color: var(--muted); }
+    .summary-val { overflow-wrap: anywhere; }
+    @media (max-width: 520px) {
+      .summary-row { grid-template-columns: 1fr; gap: 2px; }
+    }
+    .fallback-box {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--warn);
+      background: var(--surface-2);
+      display: grid;
+      gap: 10px;
+    }
+    .alert { padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid var(--line); }
+    .alert.err { border-color: var(--err); color: var(--err); background: var(--surface); }
+    .alert.ok { border-color: var(--ok); color: var(--ok); background: var(--surface); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .actions-right { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+    .btn.ghost { background: transparent; color: var(--muted); font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="assessment-intake">
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">108 課綱素養導向評量設計師</div>
+          <h1>評量需求設定表單</h1>
+          <p class="sub">所有步驟共用一份設定，最後確認後一次送出；對話實際收到有效設定前不會開始命題。</p>
+        </div>
+        <span class="badge" data-progress aria-live="polite">第 1 步，共 5 步</span>
       </div>
-      <label class="form-label">單元／活動配分<select class="form-select" name="allocation"><option>AI 依學習重點配置</option><option>單元平均</option><option>活動平均</option><option>其他／自訂（填在特別要求）</option></select></label>
-      <label class="form-label">難度<select class="form-select" name="difficulty"><option>易30% 中50% 難20%</option><option>基礎複習為主</option><option>進階挑戰為主</option><option>其他／自訂（填在特別要求）</option></select></label>
-      <label class="form-label">教材邊界<select class="form-select" name="boundary"><option>素養應用</option><option>嚴格教材</option><option>教材延伸</option><option>跨領域</option><option>AI 自動判斷</option><option>其他／自訂（填在特別要求）</option></select></label>
-      <label class="form-label">素養濃度<select class="form-select" name="competency"><option>均衡型</option><option>基礎型</option><option>素養型</option><option>探究型</option><option>其他／自訂（填在特別要求）</option></select></label>
-      <label class="form-label">命題方式<select class="form-select" name="generation"><option>新出題目，AI 擬定大綱</option><option>依教師大綱新出題目</option><option>修訂既有題目</option><option>新出與修訂混合</option><option>其他／自訂（填在特別要求）</option></select></label>
-    </section>
-    <section data-step="3" hidden>
-      <h3>範圍與交付</h3>
-      <div class="viz-controls" data-basic></div>
-      <label class="form-label">單元與活動（可複選）</label><div data-units></div>
-      <label class="form-label">其他／自訂單元或活動<input class="form-control" name="customScope"></label>
-      <label class="form-label">教材來源、既有題目或教師大綱<textarea class="form-control" name="materials" rows="2" placeholder="可填教材路徑、網址或已提供的附件名稱；未提供的附件不視為已讀"></textarea></label>
-      <label class="form-label">排除範圍<input class="form-control" name="excluded"></label>
-      <label class="form-label">圖片來源<select class="form-select" name="imageSource"><option>依已選題型自動判斷</option><option>教師提供圖片</option><option>重新繪製或生成圖片</option><option>不需要圖片</option><option>其他／自訂（填在特別要求）</option></select></label>
-      <label class="form-label">圖片工具<select class="form-select" name="imageTool"></select></label>
-      <label class="form-label">圖片風格與人物<input class="form-control" name="imageStyle" value="黑白列印、白底高對比；人物依技能規範"></label>
-      <label class="form-label">圖表資料來源與標示<input class="form-control" name="chartSource" value="依教材或可查證資料；自編資料標明教學模擬"></label>
-      <label class="form-label">輸出根目錄（完整路徑，必填）<input class="form-control" name="outputRoot" required></label>
-      <label class="form-label">版面與格式<input class="form-control" name="layout" value="DOCX；學生卷與答案卷各 A3 直式雙欄正反兩頁"></label>
-      <p>必交：學生空白卷、答案卷、詳細與簡易雙向細目表、統計分析 XLSX。</p>
-      <label class="form-label">選配成果／參考版型<input class="form-control" name="extras"></label>
-      <label class="form-label">特別要求<textarea class="form-control" name="notes" rows="3"></textarea></label>
-    </section>
-    <section data-step="4" hidden><h3>檢視全部設定</h3><div data-summary></div></section>
-    <p data-error class="text-destructive" role="alert"></p>
-    <p data-status role="status"></p>
-    <div class="viz-row">
-      <button type="button" class="btn" data-back>上一步</button>
-      <button type="button" class="btn btn-primary" data-next>下一步</button>
-      <button type="submit" class="btn btn-primary" data-submit hidden>送出全部設定並開始製作</button>
-    </div>
-  </form>
-</div>
-<style>
-  #assessment-intake [hidden]{display:none!important}
-  #assessment-intake label.form-label{display:block;margin-block:12px}
-  #assessment-intake [data-types] .viz-grid{margin-block:8px 16px}
-  #assessment-intake [data-summary] dd{margin-inline-start:0;overflow-wrap:anywhere;margin-block-end:12px}
-  #assessment-intake input,#assessment-intake select,#assessment-intake textarea{max-width:100%;box-sizing:border-box}
-</style>
-<script>
-(() => {
-  // Adapt only this config for the current task. Never invent available image tools.
-  const config = {
-    prefill: {}, // title, subject, publisher, year, term, grade, purpose, school, outputRoot
-    units: [], // verified names: [{name:'...', selected:true}]
-    imageTools: [], // actual tools available in the current session, no fixed model versions
-    selectedTypes: [],
-    counts: {}
-  };
-  const root=document.getElementById('assessment-intake'), form=root.querySelector('form');
-  const one=s=>root.querySelector(s), all=s=>[...root.querySelectorAll(s)];
-  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-  const groups=[['客觀題',[['A1','單選題'],['A3','是非題'],['A4','配合題'],['A5','填充題'],['A6','連連看'],['A7','勾選題']]],['素養應用題',[['B1','情境題'],['B2','科普閱讀題'],['B3','圖表判讀題'],['B4','資料分析題'],['B5','生活應用題'],['B6','跨領域題'],['B7','問題解決題'],['B8','看圖回答問題']]],['高層次題',[['C1','推論題'],['C2','解釋題'],['C3','論證題'],['C4','開放題'],['C5','實驗設計題'],['C6','錯誤分析題'],['C7','證據判斷題'],['C8','創造設計題']]]];
-  const names=Object.fromEntries(groups.flatMap(g=>g[1]));
-  let step=0, busy=false, submitted=false, countCache={...config.counts};
-  for(const [heading,types] of groups){one('[data-types]').append(el('h3',heading));const grid=el('div',undefined,'viz-grid');
-    for(const [code,name] of types){const label=el('label',undefined,'form-check'),input=el('input');input.type='checkbox';input.value=code;input.dataset.type=code;input.className='form-check-input';input.checked=config.selectedTypes.includes(code);label.append(input,el('span',name,'form-check-label'));grid.append(label);}one('[data-types]').append(grid);
-  }
-  const fields=[['title','評量名稱'],['subject','領域'],['publisher','教材版本'],['year','學年度'],['term','學期'],['grade','年級'],['purpose','評量用途'],['school','學校／班級（選填）']];
-  for(const [name,labelText] of fields){const label=el('label',labelText,'form-label'),input=el('input');input.name=name;input.className='form-control';input.value=config.prefill[name]||'';label.append(input);one('[data-basic]').append(label);}
-  const get=name=>form.elements.namedItem(name).value.trim();
-  const set=(name,value)=>{const node=form.elements.namedItem(name);if(node)node.value=value;};
-  set('outputRoot',config.prefill.outputRoot||'');
-  for(const item of config.units){const label=el('label',undefined,'form-check'),input=el('input');input.type='checkbox';input.className='form-check-input';input.dataset.unit='';input.value=item.name;input.checked=!!item.selected;label.append(input,el('span',item.name,'form-check-label'));one('[data-units]').append(label);}
-  for(const tool of ['自動選擇最適工具',...config.imageTools,'其他／自訂（需另確認可用性）']){const option=el('option',tool);one('[name=imageTool]').append(option);}
-  const selected=()=>{const list=all('[data-type]:checked').map(n=>({code:n.value,name:names[n.value]}));if(get('customType'))list.push({code:'CUSTOM',name:get('customType')});return list;};
-  const captureCounts=()=>all('[data-count]').forEach(n=>countCache[n.dataset.count]=n.value);
-  function renderCounts(){captureCounts();const target=one('[data-counts]');target.replaceChildren();const auto=get('countMode')==='auto';
-    for(const type of selected()){const label=el('label',type.name+' 題數','form-label'),input=el('input');input.type='number';input.min='0';input.step='1';input.className='form-control';input.dataset.count=type.code;input.value=countCache[type.code]??'';input.disabled=auto;label.append(input);target.append(label);}updateTotal();
-  }
-  function updateTotal(){captureCounts();const list=selected(),valid=list.length&&list.every(t=>/^\d+$/.test(String(countCache[t.code]??'')));one('[data-total]').textContent=get('countMode')==='auto'?'總題數：送出後由 AI 配置':valid?'總題數：'+list.reduce((n,t)=>n+Number(countCache[t.code]),0):'請為各題型填選非負整數題數';}
-  function payload(){captureCounts();const basic=Object.fromEntries(fields.map(([key])=>[key,get(key)]));const types=selected().map(t=>({...t,count:get('countMode')==='auto'?null:Number(countCache[t.code])})).filter(t=>t.count===null||t.count>0);
-    return {schemaVersion:1,status:'submitted',basic,scope:{units:all('[data-unit]:checked').map(n=>n.value),custom:get('customScope'),materials:get('materials'),excluded:get('excluded')},types,autoTypes:form.elements.autoTypes.checked,countMode:get('countMode'),scoring:{total:Number(get('totalScore')),minutes:Number(get('minutes')),min:Number(get('minScore')),max:Number(get('maxScore')),allocation:get('allocation')},direction:{difficulty:get('difficulty'),boundary:get('boundary'),competency:get('competency'),generation:get('generation')},images:{source:get('imageSource'),tool:get('imageTool'),style:get('imageStyle'),chartSource:get('chartSource')},delivery:{outputRoot:get('outputRoot'),layout:get('layout'),required:['學生空白卷 DOCX','答案卷 DOCX','詳細與簡易雙向細目表 DOCX','統計分析 XLSX'],extras:get('extras')},notes:get('notes')};
-  }
-  function validate(index){captureCounts();const types=selected(),autoTypes=form.elements.autoTypes.checked;
-    if(index===0&&!types.length&&!autoTypes)return '請至少選一種題型，或勾選 AI 配置題型。';
-    if(index===1&&get('countMode')==='manual'){
-      if(!types.length)return '未選指定題型時，請選 AI 自動分配題數。';
-      if(types.some(t=>!/^\d+$/.test(String(countCache[t.code]??''))))return '各題數必須填入非負整數。';
-      if(!types.some(t=>Number(countCache[t.code])>0))return '請至少保留一種題型的正題數。';
-    }
-    if(index===2){const nums=['totalScore','minutes','minScore','maxScore'].map(n=>get(n));if(nums.some(v=>!/^\d+$/.test(v)||Number(v)<1))return '總分、時間及配分上下限須為正整數。';
-      const [total,,min,max]=nums.map(Number);if(min>max)return '最低分不可高於最高分。';
-      if(get('countMode')==='manual'){const count=types.reduce((n,t)=>n+Number(countCache[t.code]),0);if(count*min>total||count*max<total)return '依目前題數與每題配分上下限，無法達到總分；請調整題數或配分。';}
-    }
-    if(index===3){if(fields.filter(([n])=>n!=='school').some(([n])=>!get(n)))return '請填完評量名稱、領域、版本、學年度、學期、年級及用途。';
-      if(!all('[data-unit]:checked').length&&!get('customScope'))return '請選擇或自訂單元／活動。';
-      if(!/^(?:[A-Za-z]:[\\/]|\/|\\\\)/.test(get('outputRoot')))return '請填入輸出根目錄的完整絕對路徑。';
-    }return '';
-  }
-  function summary(){const v=payload(),target=one('[data-summary]');target.replaceChildren();const rows=[
-    ['基本資料',fields.map(([key,label])=>label+'：'+(v.basic[key]||'未填')).join('；')],
-    ['範圍',[...v.scope.units,v.scope.custom].filter(Boolean).join('、')],
-    ['題型與題數',v.types.map(t=>t.name+'：'+(t.count===null?'AI 配置':t.count+'題')).join('；')||'AI 配置題型與題數'],
-    ['總題數',v.countMode==='auto'?'待 AI 配置':String(v.types.reduce((n,t)=>n+t.count,0))],
-    ['總分與時間',v.scoring.total+'分；'+v.scoring.minutes+'分鐘；每小題'+v.scoring.min+'至'+v.scoring.max+'分'],
-    ['配置方式',v.scoring.allocation+'；題數'+(v.countMode==='auto'?'AI 配置':'依上列填寫')+'；題型'+(v.autoTypes?'AI 配置（保留已選題型）':'依勾選')],
-    ['命題方向',Object.values(v.direction).join('；')],['教材來源',v.scope.materials||'尚未提供'],['排除範圍',v.scope.excluded||'無'],
-    ['圖片與圖表',Object.values(v.images).join('；')],['輸出根目錄',v.delivery.outputRoot],['版面',v.delivery.layout],
-    ['交付',v.delivery.required.join('、')],['選配成果',v.delivery.extras||'無'],['特別要求',v.notes||'無']];
-    const dl=el('dl');for(const [name,data] of rows)dl.append(el('dt',name),el('dd',data));target.append(dl);}
-  function show(){all('[data-step]').forEach(n=>n.hidden=Number(n.dataset.step)!==step);one('[data-progress]').textContent=`第 ${step+1} 步，共 5 步`;one('[data-back]').disabled=step===0||busy;one('[data-next]').hidden=step===4;one('[data-submit]').hidden=step!==4;one('[data-error]').textContent='';if(step===1)renderCounts();if(step===4)summary();}
-  function save(){if(typeof window.openai?.setWidgetState!=='function')return;const values={};for(const node of form.elements){if(node.name)values[node.name]=node.type==='checkbox'?node.checked:node.value;}
-    Promise.resolve(window.openai.setWidgetState({modelContent:null,privateContent:{step,values,checked:all('[data-type]:checked').map(n=>n.value),units:all('[data-unit]:checked').map(n=>n.value),counts:countCache}})).catch(()=>{});
-  }
-  function restore(saved){if(!saved)return;if(saved.values)for(const [key,value] of Object.entries(saved.values)){const node=form.elements.namedItem(key);if(node){if(node.type==='checkbox')node.checked=!!value;else node.value=value;}}if(saved.checked)all('[data-type]').forEach(n=>n.checked=saved.checked.includes(n.value));if(saved.units)all('[data-unit]').forEach(n=>n.checked=saved.units.includes(n.value));one('[data-counts]').replaceChildren();countCache={...countCache,...saved.counts};step=Math.max(0,Math.min(4,Number(saved.step)||0));renderCounts();show();}
-  form.addEventListener('input',()=>{captureCounts();updateTotal();save();});
-  form.addEventListener('change',e=>{if(e.target.name==='countMode')renderCounts();save();});
-  one('[data-next]').addEventListener('click',()=>{const error=validate(step);if(error){one('[data-error]').textContent=error;return;}step++;show();save();});
-  one('[data-back]').addEventListener('click',()=>{if(step>0){step--;show();save();}});
-  form.addEventListener('submit',async event=>{event.preventDefault();if(busy||submitted)return;for(let i=0;i<4;i++){const error=validate(i);if(error){step=i;show();one('[data-error]').textContent=error;return;}}
-    if(typeof window.openai?.sendFollowUpMessage!=='function'){one('[data-error]').textContent='目前介面不支援將設定送回對話；設定已保留，尚未開始命題。';return;}
-    busy=true;one('[data-submit]').disabled=true;one('[data-back]').disabled=true;one('[data-error]').textContent='';one('[data-status]').textContent='正在送出設定，請完成主機可能顯示的確認。';
-    try{await window.openai.sendFollowUpMessage({title:'送出評量設定',prompt:'請依下列完整評量設定製作。先驗證設定並摘要，收到有效設定後才開始分析與命題。\n'+JSON.stringify(payload())});submitted=true;one('[data-status]').textContent='已呼叫送出；以對話收到完整設定為準。';}
-    catch(error){one('[data-error]').textContent='送出未完成，可保留設定後重試。';one('[data-status]').textContent='';}
-    finally{busy=false;one('[data-submit]').disabled=submitted;one('[data-back]').disabled=submitted;}
-  });
-  window.addEventListener('openai:set_globals',event=>{if(!busy&&!submitted)restore(event.detail?.globals?.widgetState?.privateContent);});
-  renderCounts();restore(window.openai?.widgetState?.privateContent);show();
-})();
-</script>
+      <nav class="steps-nav" aria-label="設定步驟">
+        <button type="button" class="step-pill" data-step-tab="0">1. 選題型</button>
+        <button type="button" class="step-pill" data-step-tab="1">2. 設題數</button>
+        <button type="button" class="step-pill" data-step-tab="2">3. 配分方向</button>
+        <button type="button" class="step-pill" data-step-tab="3">4. 範圍交付</button>
+        <button type="button" class="step-pill" data-step-tab="4">5. 檢視送出</button>
+      </nav>
+    </header>
+
+    <form novalidate class="stack">
+      <!-- Step 0: Types -->
+      <section data-step="0" class="card">
+        <div>
+          <h2>步驟 1：選擇本次要包含的題型（可複選）</h2>
+          <p class="sub">請至少勾選一種題型，或勾選下方「由 AI 自動配置題型（D1）」。</p>
+        </div>
+        <div data-types class="stack"></div>
+        <div class="divider stack">
+          <label class="field">其他／自訂題型名稱（選填）<input type="text" name="customType" placeholder="例如：實驗步驟排序題" /></label>
+          <label class="check-card">
+            <input type="checkbox" name="autoTypes" />
+            <span>
+              <span class="check-title">由 AI 自動配置題型（D1）</span>
+              <span class="check-desc">若同時勾選上方題型，已勾選項目視為必含題型，AI 會在其中配置比例與題數。</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Step 1: Counts -->
+      <section data-step="1" hidden class="card">
+        <div>
+          <h2>步驟 2：設定各已選題型的題數</h2>
+          <p class="sub">題數為獨立計分小題數（共用文章或圖表不另算一題）；填 0 代表取消該題型。</p>
+        </div>
+        <label class="field">
+          題數配置方式
+          <select name="countMode">
+            <option value="manual">逐類填選題數</option>
+            <option value="auto">N1：由 AI 自動分配題數</option>
+          </select>
+        </label>
+        <div data-counts class="stack"></div>
+        <div class="info-bar">
+          <strong data-total aria-live="polite"></strong>
+          <span data-score-hint class="sub"></span>
+        </div>
+      </section>
+
+      <!-- Step 2: Scoring & Direction -->
+      <section data-step="2" hidden class="card">
+        <div>
+          <h2>步驟 3：配分規則與命題方向</h2>
+          <p class="sub">設定全卷總分、作答時間、每小題配分上下限及難度素養配置。</p>
+        </div>
+        <div class="grid-4">
+          <label class="field">總分<input name="totalScore" type="number" min="1" step="1" value="100" /></label>
+          <label class="field">作答時間（分）<input name="minutes" type="number" min="1" step="1" value="40" /></label>
+          <label class="field">每小題最低分<input name="minScore" type="number" min="1" step="1" value="1" /></label>
+          <label class="field">每小題最高分<input name="maxScore" type="number" min="1" step="1" value="4" /></label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            單元／活動配分方式
+            <select name="allocation">
+              <option value="AI 依學習重點配置">AI 依學習重點配置</option>
+              <option value="單元平均">單元平均</option>
+              <option value="活動平均">活動平均</option>
+              <option value="其他／自訂（填在特別要求）">其他／自訂（填在特別要求）</option>
+            </select>
+          </label>
+          <label class="field">
+            難度配置
+            <select name="difficulty">
+              <option value="易30% 中50% 難20%">易 30%・中 50%・難 20%</option>
+              <option value="基礎複習為主">基礎複習為主</option>
+              <option value="進階挑戰為主">進階挑戰為主</option>
+              <option value="其他／自訂（填在特別要求）">其他／自訂（填在特別要求）</option>
+            </select>
+          </label>
+          <label class="field">
+            教材邊界
+            <select name="boundary">
+              <option value="AI 自動判斷">AI 自動判斷</option>
+              <option value="素養應用">素養應用</option>
+              <option value="嚴格教材">嚴格教材</option>
+              <option value="教材延伸">教材延伸</option>
+              <option value="跨領域">跨領域</option>
+              <option value="其他／自訂（填在特別要求）">其他／自訂（填在特別要求）</option>
+            </select>
+          </label>
+          <label class="field">
+            素養濃度
+            <select name="competency">
+              <option value="均衡型">均衡型</option>
+              <option value="基礎型">基礎型</option>
+              <option value="素養型">素養型</option>
+              <option value="探究型">探究型</option>
+              <option value="其他／自訂（填在特別要求）">其他／自訂（填在特別要求）</option>
+            </select>
+          </label>
+          <label class="field span-all">
+            命題方式
+            <select name="generation">
+              <option value="新出題目，AI 擬定大綱">新出題目，AI 擬定大綱</option>
+              <option value="依教師大綱新出題目">依教師大綱新出題目</option>
+              <option value="修訂既有題目">修訂既有題目</option>
+              <option value="新出與修訂混合">新出與修訂混合</option>
+              <option value="其他／自訂（填在特別要求）">其他／自訂（填在特別要求）</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Step 3: Scope & Delivery -->
+      <section data-step="3" hidden class="card">
+        <div>
+          <h2>步驟 4：基本資料、範圍教材與交付設定</h2>
+          <p class="sub">請核對或補完基本資料、評量範圍、參考來源與輸出路徑。</p>
+        </div>
+
+        <div class="stack">
+          <h3>A. 評量基本資料</h3>
+          <div data-basic class="grid-2"></div>
+        </div>
+
+        <div class="divider stack">
+          <h3>B. 單元與活動（可複選）</h3>
+          <div data-units class="stack"></div>
+          <label class="field">其他／自訂單元或活動（選填）<input type="text" name="customScope" placeholder="若無預填單元或需補充主題請填寫" /></label>
+          <label class="field">排除範圍（選填）<input type="text" name="excluded" placeholder="例如：不考特定延伸活動或未教概念" /></label>
+        </div>
+
+        <div class="divider stack">
+          <h3>教材來源、既有題目或教師大綱</h3>
+          <div data-local-materials class="stack"></div>
+          <label class="field">
+            補充教材來源或大綱說明（未提供的附件不視為已讀）
+            <textarea name="materials" rows="2" placeholder="可填教材路徑、網址、附件名稱或教師大綱"></textarea>
+          </label>
+        </div>
+
+        <div class="divider stack">
+          <h3>F. 圖片與圖表設定</h3>
+          <div class="grid-2">
+            <label class="field">
+              圖片來源
+              <select name="imageSource">
+                <option value="依已選題型自動判斷">依已選題型自動判斷</option>
+                <option value="重新繪製或生成圖片">重新繪製或生成圖片</option>
+                <option value="教師提供圖片">教師提供圖片</option>
+                <option value="不需要圖片">不需要圖片</option>
+                <option value="其他／自訂（填在特別要求）">其他／自訂（填在特別要求）</option>
+              </select>
+            </label>
+            <label class="field">
+              圖片工具（僅列當下實際可用）
+              <select name="imageTool"></select>
+            </label>
+            <label class="field">圖片風格與人物<input type="text" name="imageStyle" value="黑白列印、白底高對比；人物依技能規範" /></label>
+            <label class="field">圖表資料來源與標示<input type="text" name="chartSource" value="依教材或可查證資料；自編資料標明教學模擬" /></label>
+          </div>
+        </div>
+
+        <div class="divider stack">
+          <h3>G. 版面與交付</h3>
+          <label class="field">
+            輸出根目錄（完整絕對路徑，必填）
+            <input type="text" name="outputRoot" class="mono" required placeholder="請填入本機完整資料夾路徑" />
+          </label>
+          <label class="field">版面與格式<input type="text" name="layout" value="DOCX；學生空白卷與答案卷各 A3 直式雙欄正反兩頁" /></label>
+          <div class="sub"><strong>預設必交成果：</strong>學生空白卷 DOCX、答案卷 DOCX、詳細與簡易雙向細目表 DOCX、統計分析 XLSX。</div>
+          <div data-extras-wrap class="stack">
+            <span class="sub"><strong>選配加交成果（可複選）</strong></span>
+            <div data-extras class="chips"></div>
+          </div>
+          <label class="field">其他選配成果／參考版型（選填）<input type="text" name="extrasText" placeholder="例如：參考某份既有試卷版式" /></label>
+          <label class="field">H. 特別要求（選填）<textarea name="notes" rows="3" placeholder="特殊配分、必考實驗、作答格式或禁用內容等"></textarea></label>
+        </div>
+      </section>
+
+      <!-- Step 4: Review & Submit -->
+      <section data-step="4" hidden class="card">
+        <div>
+          <h2>步驟 5：檢視全部設定並送出</h2>
+          <p class="sub">如需調整可按「上一步」返回修改，所有已填資料都會保留。</p>
+        </div>
+        <div data-summary class="summary-list"></div>
+
+        <!-- Honest fallback when host lacks auto-submit API -->
+        <div data-fallback hidden class="fallback-box">
+          <div>
+            <strong>目前側欄／預覽環境不支援自動回傳對話，尚未開始命題</strong>
+            <p class="sub" style="margin-top:4px;">全部設定已通過驗證並完整保留。請點擊下方按鈕一鍵複製設定 JSON，直接貼回對話框送出即可啟動製作。</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <button type="button" class="btn primary" data-copy>一鍵複製完整設定（貼回對話即可）</button>
+            <span data-copy-status aria-live="polite" class="sub" style="color:var(--ok);font-weight:700;"></span>
+          </div>
+          <textarea data-payload-box readonly rows="6" class="mono"></textarea>
+        </div>
+      </section>
+
+      <div data-error role="alert" hidden class="alert err"></div>
+      <div data-status role="status" hidden class="alert ok"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" data-back>上一步</button>
+        <div class="actions-right">
+          <button type="button" class="btn ghost" data-reset>重設表單</button>
+          <button type="button" class="btn primary" data-next>下一步</button>
+          <button type="submit" class="btn primary" data-submit hidden>送出全部設定並開始製作</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      // Adapt ONLY this config per session from verified sources and actual available tools.
+      // Never hardcode one user's personal paths or single-exam scope into the shared skill template.
+      const config = {
+        storageKey: 'cba_intake_wizard_draft_v1',
+        prefill: {}, // title, subject, publisher, year, term, grade, purpose, school, outputRoot
+        units: [], // [{ name: '...', selected: true }]
+        localMaterials: [], // [{ name: '...', path: '...', selected: false }]
+        extrasOptions: [
+          { name: '教師說明與解析附錄 DOCX', selected: true },
+          { name: '空白卷與答案卷 PDF', selected: false },
+          { name: '結構化題庫 JSON', selected: false }
+        ],
+        imageTools: [], // actual tools available in this session, no hardcoded model versions
+        selectedTypes: [],
+        counts: {}
+      };
+
+      const groups = [
+        ['A｜客觀題', [
+          ['A1', '單選題', '圈號 ①②③④，不配圖'],
+          ['A3', '是非題', '不配圖，獨立判斷'],
+          ['A4', '配合題', '文字／代碼配對'],
+          ['A5', '填充題', '共同情境單一題組'],
+          ['A6', '連連看', '左側圖片＋右側文字直尺連線'],
+          ['A7', '勾選題', '逐項打 ✓／✗，每項 1 分']
+        ]],
+        ['B｜素養應用題', [
+          ['B1', '情境題', '生活或探究情境作答'],
+          ['B2', '科普閱讀題', '約 300 字短文＋黑白插圖＋選擇題'],
+          ['B3', '圖表判讀題', '讀取數據與趨勢'],
+          ['B4', '資料分析題', '跨變因分析與比較'],
+          ['B5', '生活應用題', '應用所學解決日常問題'],
+          ['B6', '跨領域題', '融入其他領域情境'],
+          ['B7', '問題解決題', '提出具體策略或方案'],
+          ['B8', '看圖回答問題', '以清楚視覺材料為作答證據']
+        ]],
+        ['C｜高層次題', [
+          ['C1', '推論題', '依證據進行合理推論'],
+          ['C2', '解釋題', '以科學概念解釋現象'],
+          ['C3', '論證題', '提出主張並附證據'],
+          ['C4', '開放題', '多元合理回答'],
+          ['C5', '實驗設計題', '操縱／控制／應變變因設計'],
+          ['C6', '錯誤分析題', '找出迷思或實驗錯誤並修正'],
+          ['C7', '證據判斷題', '評估資料是否支持結論'],
+          ['C8', '創造設計題', '設計裝置或改良方法']
+        ]]
+      ];
+
+      const names = Object.fromEntries(groups.flatMap(g => g[1].map(([c, n]) => [c, n])));
+      const fields = [
+        ['title', '評量名稱'],
+        ['subject', '領域'],
+        ['publisher', '教材版本'],
+        ['year', '學年度'],
+        ['term', '學期'],
+        ['grade', '年級'],
+        ['purpose', '評量用途'],
+        ['school', '學校／班級（選填）']
+      ];
+
+      const root = document.getElementById('assessment-intake');
+      const form = root.querySelector('form');
+      const one = s => root.querySelector(s);
+      const all = s => [...root.querySelectorAll(s)];
+      const el = (tag, text, cls) => {
+        const n = document.createElement(tag);
+        if (text !== undefined) n.textContent = text;
+        if (cls) n.className = cls;
+        return n;
+      };
+
+      let step = 0;
+      let busy = false;
+      let submitted = false;
+      let countCache = { ...config.counts };
+
+      // Render Step 0 types
+      const typesHost = one('[data-types]');
+      for (const [heading, items] of groups) {
+        const block = el('div', undefined, 'stack');
+        block.append(el('h3', heading));
+        const grid = el('div', undefined, 'grid-2');
+        for (const [code, name, desc] of items) {
+          const label = el('label', undefined, 'check-card');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.value = code;
+          input.dataset.type = code;
+          input.checked = config.selectedTypes.includes(code);
+          const wrap = el('span');
+          wrap.append(el('span', name, 'check-title'), el('span', desc, 'check-desc'));
+          label.append(input, wrap);
+          grid.append(label);
+        }
+        block.append(grid);
+        typesHost.append(block);
+      }
+
+      // Render basic fields
+      const basicHost = one('[data-basic]');
+      for (const [name, labelText] of fields) {
+        const label = el('label', labelText, name === 'title' ? 'field span-all' : 'field');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.name = name;
+        input.value = config.prefill[name] || '';
+        label.append(input);
+        basicHost.append(label);
+      }
+
+      const get = name => (form.elements.namedItem(name)?.value || '').trim();
+      const set = (name, value) => {
+        const node = form.elements.namedItem(name);
+        if (node) node.value = value;
+      };
+      set('outputRoot', config.prefill.outputRoot || '');
+
+      // Render units
+      const unitsHost = one('[data-units]');
+      if (!config.units.length) {
+        unitsHost.append(el('p', '（尚無預填單元，請於下方填寫自訂單元或活動）', 'sub'));
+      } else {
+        for (const item of config.units) {
+          const label = el('label', undefined, 'check-card');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.dataset.unit = '';
+          input.value = item.name;
+          input.checked = !!item.selected;
+          label.append(input, el('span', item.name, 'check-title'));
+          unitsHost.append(label);
+        }
+      }
+
+      // Render optional local materials
+      const matHost = one('[data-local-materials]');
+      for (const item of config.localMaterials) {
+        const label = el('label', undefined, 'check-card');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.dataset.localMaterial = '';
+        input.value = item.path ? `${item.name}（${item.path}）` : item.name;
+        input.checked = !!item.selected;
+        const wrap = el('span');
+        wrap.append(el('span', item.name, 'check-title'));
+        if (item.path) wrap.append(el('span', item.path, 'check-desc'));
+        label.append(input, wrap);
+        matHost.append(label);
+      }
+      if (!config.localMaterials.length) matHost.hidden = true;
+
+      // Render image tools
+      for (const tool of ['自動選擇最適工具', ...config.imageTools, '其他／自訂（需另確認可用性）']) {
+        one('[name="imageTool"]').append(el('option', tool));
+      }
+
+      // Render extras checkboxes
+      const extrasHost = one('[data-extras]');
+      if (!config.extrasOptions.length) {
+        one('[data-extras-wrap]').hidden = true;
+      } else {
+        for (const ex of config.extrasOptions) {
+          const label = el('label', undefined, 'chip-check');
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.dataset.extra = '';
+          input.value = ex.name;
+          input.checked = !!ex.selected;
+          label.append(input, el('span', ex.name));
+          extrasHost.append(label);
+        }
+      }
+
+      const selected = () => {
+        const list = all('[data-type]:checked').map(n => ({ code: n.value, name: names[n.value] }));
+        if (get('customType')) list.push({ code: 'CUSTOM', name: get('customType') });
+        return list;
+      };
+
+      const captureCounts = () => {
+        all('[data-count]').forEach(n => { countCache[n.dataset.count] = n.value; });
+      };
+
+      function renderCounts() {
+        captureCounts();
+        const target = one('[data-counts]');
+        target.replaceChildren();
+        const auto = get('countMode') === 'auto';
+        const list = selected();
+        if (!list.length) {
+          target.append(el('p', auto ? '已選擇由 AI 自動配置題型與題數，可直接點「下一步」。' : '尚未勾選指定題型，請返回步驟 1 勾選題型，或上方改選「N1：由 AI 自動分配題數」。', 'sub'));
+          updateTotal();
+          return;
+        }
+        if (auto) {
+          target.append(el('p', 'AI 將為以下已選題型自動配置符合總分與配分範圍的題數：' + list.map(t => t.name).join('、'), 'sub'));
+          updateTotal();
+          return;
+        }
+        for (const type of list) {
+          const row = el('div', undefined, 'count-row');
+          const left = el('div');
+          left.append(el('div', type.name, 'check-title'), el('div', '獨立計分小題數（0 = 取消）', 'check-desc'));
+          const ctrl = el('div', undefined, 'stepper');
+          const minus = el('button', '−');
+          minus.type = 'button';
+          minus.setAttribute('aria-label', `${type.name} 減少 1 題`);
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '0';
+          input.step = '1';
+          input.dataset.count = type.code;
+          input.value = countCache[type.code] ?? '';
+          input.placeholder = '題數';
+          const plus = el('button', '+');
+          plus.type = 'button';
+          plus.setAttribute('aria-label', `${type.name} 增加 1 題`);
+          minus.addEventListener('click', () => {
+            const cur = /^\d+$/.test(input.value) ? Number(input.value) : 0;
+            input.value = String(Math.max(0, cur - 1));
+            captureCounts(); updateTotal(); save();
+          });
+          plus.addEventListener('click', () => {
+            const cur = /^\d+$/.test(input.value) ? Number(input.value) : 0;
+            input.value = String(cur + 1);
+            captureCounts(); updateTotal(); save();
+          });
+          ctrl.append(minus, input, plus);
+          row.append(left, ctrl);
+          target.append(row);
+        }
+        updateTotal();
+      }
+
+      function updateTotal() {
+        captureCounts();
+        const list = selected();
+        const auto = get('countMode') === 'auto';
+        const totalEl = one('[data-total]');
+        const hintEl = one('[data-score-hint]');
+        if (auto) {
+          totalEl.textContent = '總題數：送出後由 AI 配置';
+          hintEl.textContent = '依總分與每小題配分上下限最佳化配置';
+          return;
+        }
+        const valid = list.length && list.every(t => /^\d+$/.test(String(countCache[t.code] ?? '')));
+        if (valid) {
+          const sum = list.reduce((n, t) => n + Number(countCache[t.code]), 0);
+          totalEl.textContent = `總題數：${sum} 個獨立計分小題`;
+          const min = Number(get('minScore')) || 1;
+          const max = Number(get('maxScore')) || 4;
+          hintEl.textContent = `依每小題 ${min}～${max} 分，可涵蓋 ${sum * min}～${sum * max} 分`;
+        } else {
+          totalEl.textContent = '請為各題型填選非負整數題數';
+          hintEl.textContent = '';
+        }
+      }
+
+      function payload() {
+        captureCounts();
+        const basic = Object.fromEntries(fields.map(([key]) => [key, get(key)]));
+        const types = selected()
+          .map(t => ({ ...t, count: get('countMode') === 'auto' ? null : Number(countCache[t.code]) }))
+          .filter(t => t.count === null || t.count > 0);
+        const materialsList = [
+          ...all('[data-local-material]:checked').map(n => n.value),
+          ...(get('materials') ? [get('materials')] : [])
+        ];
+        const extrasList = [
+          ...all('[data-extra]:checked').map(n => n.value),
+          ...(get('extrasText') ? [get('extrasText')] : [])
+        ];
+        return {
+          schemaVersion: 1,
+          status: 'submitted',
+          basic,
+          scope: {
+            units: all('[data-unit]:checked').map(n => n.value),
+            custom: get('customScope'),
+            materials: materialsList.join('；'),
+            excluded: get('excluded')
+          },
+          types,
+          autoTypes: form.elements.autoTypes.checked,
+          countMode: get('countMode'),
+          scoring: {
+            total: Number(get('totalScore')),
+            minutes: Number(get('minutes')),
+            min: Number(get('minScore')),
+            max: Number(get('maxScore')),
+            allocation: get('allocation')
+          },
+          direction: {
+            difficulty: get('difficulty'),
+            boundary: get('boundary'),
+            competency: get('competency'),
+            generation: get('generation')
+          },
+          images: {
+            source: get('imageSource'),
+            tool: get('imageTool'),
+            style: get('imageStyle'),
+            chartSource: get('chartSource')
+          },
+          delivery: {
+            outputRoot: get('outputRoot'),
+            layout: get('layout'),
+            required: ['學生空白卷 DOCX', '答案卷 DOCX', '詳細與簡易雙向細目表 DOCX', '統計分析 XLSX'],
+            extras: extrasList.join('、')
+          },
+          notes: get('notes')
+        };
+      }
+
+      function validate(index) {
+        captureCounts();
+        const types = selected();
+        const autoTypes = form.elements.autoTypes.checked;
+        if (index === 0 && !types.length && !autoTypes) return '請至少選一種題型，或勾選 AI 配置題型。';
+        if (index === 1 && get('countMode') === 'manual') {
+          if (!types.length) return '未選指定題型時，請選 AI 自動分配題數。';
+          if (types.some(t => !/^\d+$/.test(String(countCache[t.code] ?? '')))) return '各題數必須填入非負整數。';
+          if (!types.some(t => Number(countCache[t.code]) > 0)) return '請至少保留一種題型的正題數。';
+        }
+        if (index === 2) {
+          const nums = ['totalScore', 'minutes', 'minScore', 'maxScore'].map(n => get(n));
+          if (nums.some(v => !/^\d+$/.test(v) || Number(v) < 1)) return '總分、時間及配分上下限須為正整數。';
+          const [total, , min, max] = nums.map(Number);
+          if (min > max) return '最低分不可高於最高分。';
+          if (get('countMode') === 'manual') {
+            const count = types.reduce((n, t) => n + Number(countCache[t.code]), 0);
+            if (count * min > total || count * max < total) {
+              return `依目前題數（${count}）與每題配分（${min}～${max} 分），可涵蓋 ${count * min}～${count * max} 分，無法達到總分 ${total} 分；請調整題數或配分。`;
+            }
+          }
+        }
+        if (index === 3) {
+          if (fields.filter(([n]) => n !== 'school').some(([n]) => !get(n))) return '請填完評量名稱、領域、版本、學年度、學期、年級及用途。';
+          if (!all('[data-unit]:checked').length && !get('customScope')) return '請選擇或自訂單元／活動。';
+          if (!/^(?:[A-Za-z]:[\\/]|\/|\\\\)/.test(get('outputRoot'))) return '請填入輸出根目錄的完整絕對路徑。';
+        }
+        return '';
+      }
+
+      function summary() {
+        const v = payload();
+        const target = one('[data-summary]');
+        target.replaceChildren();
+        const rows = [
+          ['基本資料', fields.map(([key, label]) => `${label}：${v.basic[key] || '未填'}`).join('；')],
+          ['範圍', [...v.scope.units, v.scope.custom].filter(Boolean).join('、')],
+          ['題型與題數', v.types.map(t => `${t.name}：${t.count === null ? 'AI 配置' : t.count + '題'}`).join('；') || 'AI 配置題型與題數'],
+          ['總題數', v.countMode === 'auto' ? '待 AI 配置' : String(v.types.reduce((n, t) => n + t.count, 0))],
+          ['總分與時間', `${v.scoring.total}分；${v.scoring.minutes}分鐘；每小題${v.scoring.min}至${v.scoring.max}分`],
+          ['配置方式', `${v.scoring.allocation}；題數${v.countMode === 'auto' ? 'AI 配置' : '依上列填寫'}；題型${v.autoTypes ? 'AI 配置（保留已選題型）' : '依勾選'}`],
+          ['命題方向', Object.values(v.direction).join('；')],
+          ['教材來源', v.scope.materials || '尚未提供'],
+          ['排除範圍', v.scope.excluded || '無'],
+          ['圖片與圖表', Object.values(v.images).join('；')],
+          ['輸出根目錄', v.delivery.outputRoot],
+          ['版面與交付', `${v.delivery.layout}；必交：${v.delivery.required.join('、')}`],
+          ['選配成果', v.delivery.extras || '無'],
+          ['特別要求', v.notes || '無']
+        ];
+        for (const [k, val] of rows) {
+          const row = el('div', undefined, 'summary-row');
+          row.append(el('div', k, 'summary-key'), el('div', val, 'summary-val'));
+          target.append(row);
+        }
+      }
+
+      function setMsg(sel, text) {
+        const box = one(sel);
+        box.textContent = text;
+        box.hidden = !text;
+      }
+
+      function show() {
+        all('[data-step]').forEach(n => { n.hidden = Number(n.dataset.step) !== step; });
+        all('[data-step-tab]').forEach(btn => {
+          const idx = Number(btn.dataset.stepTab);
+          btn.classList.toggle('active', idx === step);
+          btn.classList.toggle('done', idx < step);
+        });
+        one('[data-progress]').textContent = `第 ${step + 1} 步，共 5 步`;
+        one('[data-back]').disabled = step === 0 || busy;
+        one('[data-next]').hidden = step === 4;
+        one('[data-submit]').hidden = step !== 4;
+        setMsg('[data-error]', '');
+        if (step !== 4) one('[data-fallback]').hidden = true;
+        if (step === 1) renderCounts();
+        if (step === 4) summary();
+      }
+
+      function snapshotState() {
+        const values = {};
+        for (const node of form.elements) {
+          if (node.name) values[node.name] = node.type === 'checkbox' ? node.checked : node.value;
+        }
+        return {
+          step,
+          values,
+          checked: all('[data-type]:checked').map(n => n.value),
+          units: all('[data-unit]:checked').map(n => n.value),
+          materials: all('[data-local-material]:checked').map(n => n.value),
+          extras: all('[data-extra]:checked').map(n => n.value),
+          counts: countCache
+        };
+      }
+
+      function save() {
+        const state = snapshotState();
+        if (typeof window.openai?.setWidgetState === 'function') {
+          Promise.resolve(window.openai.setWidgetState({ modelContent: null, privateContent: state })).catch(() => {});
+        }
+        try { localStorage.setItem(config.storageKey, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function restore(saved) {
+        if (!saved) return;
+        if (saved.values) {
+          for (const [key, value] of Object.entries(saved.values)) {
+            const node = form.elements.namedItem(key);
+            if (node) {
+              if (node.type === 'checkbox') node.checked = !!value;
+              else node.value = value;
+            }
+          }
+        }
+        if (Array.isArray(saved.checked)) all('[data-type]').forEach(n => { n.checked = saved.checked.includes(n.value); });
+        if (Array.isArray(saved.units)) all('[data-unit]').forEach(n => { n.checked = saved.units.includes(n.value); });
+        if (Array.isArray(saved.materials)) all('[data-local-material]').forEach(n => { n.checked = saved.materials.includes(n.value); });
+        if (Array.isArray(saved.extras)) all('[data-extra]').forEach(n => { n.checked = saved.extras.includes(n.value); });
+        if (saved.counts) countCache = { ...countCache, ...saved.counts };
+        step = Math.max(0, Math.min(4, Number(saved.step) || 0));
+        renderCounts();
+        show();
+      }
+
+      form.addEventListener('input', () => { captureCounts(); updateTotal(); save(); });
+      form.addEventListener('change', e => {
+        if (e.target.name === 'countMode') renderCounts();
+        if (e.target.name === 'autoTypes' && e.target.checked && selected().length === 0) set('countMode', 'auto');
+        save();
+      });
+
+      all('[data-step-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.stepTab);
+          if (target > step) {
+            for (let i = step; i < target; i++) {
+              const err = validate(i);
+              if (err) { step = i; show(); setMsg('[data-error]', err); return; }
+            }
+          }
+          step = target; show(); save();
+        });
+      });
+
+      one('[data-next]').addEventListener('click', () => {
+        const err = validate(step);
+        if (err) { setMsg('[data-error]', err); return; }
+        step++; show(); save();
+      });
+
+      one('[data-back]').addEventListener('click', () => {
+        if (step > 0) { step--; show(); save(); }
+      });
+
+      one('[data-reset]').addEventListener('click', () => {
+        try { localStorage.removeItem(config.storageKey); } catch (_) {}
+        location.reload();
+      });
+
+      one('[data-copy]').addEventListener('click', async () => {
+        const box = one('[data-payload-box]');
+        const status = one('[data-copy-status]');
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(box.value);
+          } else {
+            box.focus(); box.select(); document.execCommand('copy');
+          }
+          status.textContent = '✓ 已複製！請貼回對話框並送出。';
+        } catch (_) {
+          box.focus(); box.select();
+          status.textContent = '請按 Ctrl+C 複製上方文字後貼回對話框。';
+        }
+      });
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (busy) return;
+        for (let i = 0; i < 4; i++) {
+          const err = validate(i);
+          if (err) { step = i; show(); setMsg('[data-error]', err); return; }
+        }
+        const promptText =
+          '請依下列完整評量設定製作。先驗證設定並摘要，收到有效設定後才開始分析與命題。\n' +
+          JSON.stringify(payload(), null, 2);
+
+        if (typeof window.openai?.sendFollowUpMessage === 'function') {
+          if (submitted) return;
+          busy = true;
+          one('[data-submit]').disabled = true;
+          one('[data-back]').disabled = true;
+          setMsg('[data-error]', '');
+          setMsg('[data-status]', '正在送出設定，請完成主機可能顯示的確認。');
+          try {
+            await window.openai.sendFollowUpMessage({ title: '送出評量設定', prompt: promptText });
+            submitted = true;
+            setMsg('[data-status]', '已呼叫送出；以對話收到完整設定為準。');
+          } catch (_) {
+            setMsg('[data-error]', '送出未完成，已保留設定，可重試。');
+            setMsg('[data-status]', '');
+          } finally {
+            busy = false;
+            one('[data-submit]').disabled = submitted;
+            one('[data-back]').disabled = submitted;
+          }
+        } else {
+          const fb = one('[data-fallback]');
+          one('[data-payload-box]').value = promptText;
+          fb.hidden = false;
+          one('[data-copy-status]').textContent = '';
+          setMsg('[data-error]', '');
+          setMsg('[data-status]', '全部設定已通過驗證。請點上方「一鍵複製完整設定」並貼回對話送出，系統收到後即開始製作。');
+          fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+
+      window.addEventListener('openai:set_globals', event => {
+        if (!busy && !submitted) restore(event.detail?.globals?.widgetState?.privateContent);
+      });
+
+      let initial = window.openai?.widgetState?.privateContent;
+      if (!initial) {
+        try { const raw = localStorage.getItem(config.storageKey); if (raw) initial = JSON.parse(raw); } catch (_) {}
+      }
+      renderCounts();
+      if (initial) restore(initial);
+      else show();
+    })();
+  </script>
+</body>
+</html>

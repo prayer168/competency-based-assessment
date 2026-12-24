@@ -2,6 +2,12 @@
 
 本檔記錄此技能的版本變更。版本遵循 Semantic Versioning；目前版本號亦同步標示於 `SKILL.md` 與 `README.md`。
 
+### 3.10.0 — 2026-12-24
+
+- 新增側欄／獨立網頁五步驟互動設定表單流程與雙模誠實送出交接規則：支援自動回傳主機（`sendFollowUpMessage`）及無自動回傳 API 環境下的「驗證後一鍵複製完整設定 JSON 貼回對話」機制。
+- 升級 `assets/intake-wizard.html` 為通用自包含 HTML5 範本，新增頂部步驟導覽列、緊湊加減（`−`/`+`）步進器、即時總題數與配分涵蓋提示、動態 `localMaterials` 與 `extrasOptions` 設定槽、深淺主題語意變數相容及重設按鈕，並移除單一課程硬編碼風險。
+- 同步更新 `SKILL.md`、`references/click-through-intake.md`、`references/interactive-workflow.md` 與 `README.md`，維持收到有效設定前不提前命題的嚴格閘門。
+
 ### 3.9.0 — 2026-10-20
 
 - 新增分步點選／填選介面與可重用 HTML 片段：題型、題數、配分、範圍交付及送出摘要。

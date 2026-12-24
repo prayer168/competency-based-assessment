@@ -2,8 +2,8 @@
 name: competency-based-assessment-designer
 description: 依教材、年段、評量目的與十二年國教課綱，設計或審查素養導向評量、雙向細目表、學生卷、教師版與命題品質報告。適用於新命題、既有試卷健檢、題庫結構化與評量修訂；一般教學內容撰寫或只需解答單題時不使用。
 metadata:
-  version: "3.9.0"
-  release-date: "2026-10-20"
+  version: "3.10.0"
+  release-date: "2026-12-24"
 ---
 
 # 108 課綱素養導向評量設計師
@@ -38,7 +38,7 @@ AUTO-SHOW CLICK-THROUGH INTAKE (types → counts → scoring → scope/delivery 
 
 ## 互動式設定
 
-預設提供可點選／填選的分步介面：選題型 → 各題型題數 → 配分與命題方向 → 範圍與交付 → 檢視並送出。所有頁面共用一份設定，只有最後送出一次；收到完整有效設定之前，不建立正式藍圖或命題。開始設定時讀取 [references/click-through-intake.md](references/click-through-intake.md)，依原生表單或可回傳對話的內嵌介面操作，並參考 [assets/intake-wizard.html](assets/intake-wizard.html)。老師明確要求全程介面時，不可自行降級成文字選單；若缺回傳能力，說明限制並暫停命題，待老師同意備援。
+預設提供可點選／填選的分步介面：選題型 → 各題型題數 → 配分與命題方向 → 範圍與交付 → 檢視並送出。所有頁面共用一份設定，只有最後送出一次；收到完整有效設定之前，不建立正式藍圖或命題。開始設定時讀取 [references/click-through-intake.md](references/click-through-intake.md)，依原生表單、支援自動回傳的內嵌介面，或側欄獨立網頁表單操作，並參考 [assets/intake-wizard.html](assets/intake-wizard.html)。當環境支援側欄獨立 HTML 預覽或老師明確要求「在側欄做網頁表單供勾選填寫」時，產生自包含的五步驟互動網頁表單；若側欄環境無自動回傳 API，表單須先完成全部驗證、明示尚未開始命題，並提供完整設定 JSON 預覽與「一鍵複製完整設定」按鈕，待老師貼回對話送出後再開始命題。老師明確要求全程介面時，不可自行降級成文字選單；若缺回傳能力且未採用一鍵複製交接，說明限制並暫停命題，待老師同意備援。
 
 建立新評量時，先呈現完整需求表單（預設分步點選，最後一次送出）；已知資料從使用者訊息及附件可靠預填，未知的選填欄位留白並套用技能預設，只有阻止命題／輸出的必要資料缺漏才一次集中追問。優先使用真正可操作、送出後回傳所有欄位值的互動表單；不可用時明確說明，未要求全程介面時可改用一次回覆的結構化聊天表單；已要求全程介面時依分步介面文件處理能力限制，不以 Markdown 核取方塊或假按鈕冒充。所有選單皆提供「其他／自訂」。表單須涵蓋評量基本資料、範圍與教材、命題方向、題型多選、題數與配分、圖片與圖表、版面與交付及特別要求；欄位定義見 [references/interactive-workflow.md](references/interactive-workflow.md)。一次送出後整理需求摘要並直接完成分析、命題、審查、輸出及驗證，不再要求逐題確認；使用者可在看到成品後提出修改。輸出資料夾路徑必填，並以評量標題加本地日期時間戳建立專屬子資料夾。
 
@@ -100,6 +100,6 @@ B2 題型名稱使用「科普閱讀題」：文章約 300 字，適合學生年
 
 ## 版本管理
 
-目前 Skill 版本為 `3.9.0`，採 Semantic Versioning：不相容的規格變更升 Major、新增向下相容功能升 Minor、修正或文字規則補強升 Patch。日後修改 Skill 內容時，同步更新 frontmatter 的 `metadata.version`，再執行驗證；`metadata.release-date` 記錄該版本定版日期。
+目前 Skill 版本為 `3.10.0`，採 Semantic Versioning：不相容的規格變更升 Major、新增向下相容功能升 Minor、修正或文字規則補強升 Patch。日後修改 Skill 內容時，同步更新 frontmatter 的 `metadata.version`，再執行驗證；`metadata.release-date` 記錄該版本定版日期。
 
 每次版本號更新都必須在本機驗證通過後，同步提交並推送至本 Skill 已設定的 GitHub `origin`；不得只更新本機版本或宣稱已部署而未確認遠端結果。發布或版本更新時讀取 [references/release-and-deployment.md](references/release-and-deployment.md)。
